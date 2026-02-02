@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Следствие ведут суффиксы</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f7fa 0%, #bbdefb 100%);
+            min-height: 100vh;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 1400px;
+            min-height: calc(100vh - 20px);
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        .title-screen {
+            text-align: center;
+            padding: 20px;
+            width: 100%;
+        }
+
+        .game-screen {
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        h1 {
+            color: #1565c0;
+            font-size: clamp(2rem, 5vw, 3rem);
+            text-shadow: 2px 2px 0 #bbdefb;
+            text-align: left;
+            flex: 1;
+        }
+
+        .score-counter {
+            font-size: clamp(1.2rem, 2.5vw, 1.6rem);
+            font-weight: bold;
+            color: #0d47a1;
+            background-color: #e3f2fd;
+            padding: 10px 20px;
+            border-radius: 50px;
+            border: 3px solid #2196f3;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .score-counter span {
+            color: #1565c0;
+        }
+
+        .instructions {
+            background-color: #e8f5e9;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px auto;
+            border: 4px solid #4caf50;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .instructions-title {
+            font-weight: bold;
+            color: #1b5e20;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .instructions-text {
+            color: #1b5e20;
+            line-height: 1.5;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        }
+
+        .instructions-text ol {
+            padding-left: 20px;
+        }
+
+        .instructions-text li {
+            margin-bottom: 10px;
+        }
+
+        .rule-card {
+            background-color: #e3f2fd;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px auto;
+            border: 4px solid #2196f3;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .rule-title {
+            font-weight: bold;
+            color: #0d47a1;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .rule-text {
+            color: #1565c0;
+            line-height: 1.5;
+            font-size: clamp(1rem, 2.5vw, 1.2rem);
+        }
+
+        .rule-text p {
+            margin-bottom: 10px;
+        }
+
+        .rule-example {
+            background-color: #bbdefb;
+            padding: 12px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: clamp(0.9rem, 2.5vw, 1rem);
+        }
+
+        .start-btn {
+            padding: 18px 50px;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: bold;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            margin-top: 30px;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            background-color: #388e3c;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            margin-bottom: 15px;
+            gap: 15px;
+        }
+
+        .categories {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+
+        @media (min-width: 768px) {
+            .categories {
+                flex-direction: row;
+            }
+        }
+
+        .category {
+            flex: 1;
+            background-color: #e8f5e9;
+            border-radius: 20px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 450px;
+            border: 5px solid #4caf50;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .category.onok {
+            border-color: #ff9800;
+            background-color: #fff3e0;
+        }
+
+        .category.onok .category-title {
+            background-color: #ffe0b2;
+            color: #e65100;
+        }
+
+        .category-title {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: bold;
+            color: #1b5e20;
+            margin-bottom: 15px;
+            text-align: center;
+            padding: 8px 15px;
+            border-radius: 50px;
+            background-color: #c8e6c9;
+            width: 100%;
+        }
+
+        .category-items {
+            width: 100%;
+            min-height: 380px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            gap: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 450px;
+        }
+
+        /* Три колонки для категорий */
+        .category-items {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-auto-rows: min-content;
+            gap: 10px;
+        }
+
+        @media (max-width: 1200px) {
+            .category-items {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .category-items {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .items-pool {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            width: 100%;
+            background-color: #f5f5f5;
+            border-radius: 15px;
+            padding: 15px;
+            border: 3px dashed #757575;
+            min-height: 250px;
+            max-height: 400px;
+            overflow-y: auto;
+            transition: opacity 0.3s ease, height 0.3s ease;
+        }
+
+        .items-pool.hidden {
+            display: none;
+        }
+
+        @media (max-width: 1200px) {
+            .items-pool {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .items-pool {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .item {
+            background-color: #ffffff;
+            border-radius: 12px;
+            padding: 12px 8px;
+            font-size: clamp(1rem, 2.5vw, 1.3rem); /* Увеличен размер шрифта */
+            font-weight: bold;
+            cursor: grab;
+            user-select: none;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            text-align: center;
+            color: #333;
+            border: 3px solid transparent;
+            min-width: 0;
+            max-width: 100%;
+            height: 55px; /* Увеличенная высота для большего шрифта */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            word-break: break-word;
+        }
+
+        .item span {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .item.dragging {
+            opacity: 0.7;
+            transform: scale(1.05);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+        }
+
+        .item.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+            color: #1b5e20;
+        }
+
+        .item.incorrect {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            color: #b71c1c;
+        }
+
+        .check-button {
+            padding: 15px 40px;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: bold;
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            margin-top: 10px;
+        }
+
+        .check-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            background-color: #388e3c;
+        }
+
+        .check-button.hidden {
+            display: none;
+        }
+
+        .final-results {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            width: 100%;
+            padding: 25px;
+            background-color: #f5f5f5;
+            border-radius: 20px;
+            margin-top: 20px;
+            border: 4px solid #9c27b0;
+        }
+
+        .final-results.active {
+            display: flex;
+        }
+
+        .final-score {
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: bold;
+            color: #0d47a1;
+            background-color: #e3f2fd;
+            padding: 12px 30px;
+            border-radius: 50px;
+            border: 3px solid #2196f3;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .final-feedback {
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+            font-weight: bold;
+            text-align: center;
+            min-height: 80px; /* Увеличенная высота для двух строк */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px 25px;
+            border-radius: 50px;
+            width: 100%;
+            max-width: 900px;
+            line-height: 1.4;
+        }
+
+        .final-feedback.excellent {
+            background-color: #e8f5e9;
+            border: 4px solid #4caf50;
+            color: #1b5e20;
+        }
+
+        .final-feedback.good {
+            background-color: #fffde7;
+            border: 4px solid #ffeb3b;
+            color: #f57f17;
+        }
+
+        .final-feedback.satisfactory {
+            background-color: #fff3e0;
+            border: 4px solid #ff9800;
+            color: #ef6c00;
+        }
+
+        .final-feedback.bad {
+            background-color: #ffebee;
+            border: 4px solid #ef5350;
+            color: #c62828;
+        }
+
+        .final-feedback.very-bad {
+            background-color: #fce4ec;
+            border: 4px solid #ec407a;
+            color: #ad1457;
+        }
+
+        .restart-button {
+            padding: 15px 40px;
+            font-size: clamp(1.2rem, 3vw, 1.5rem);
+            font-weight: bold;
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .restart-button:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.25);
+            background-color: #1976d2;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 12px;
+            height: 12px;
+            background-color: #f44336;
+            top: 0;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes confettiRain {
+            0% {
+                opacity: 1;
+                top: -100px;
+                transform: rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                top: 100vh;
+                transform: rotate(360deg);
+            }
+        }
+
+        .emoji {
+            font-size: clamp(2rem, 5vw, 3rem);
+            position: fixed;
+            z-index: 1001;
+            opacity: 0;
+            pointer-events: none;
+            animation: floatUp 2s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) scale(1.5);
+            }
+        }
+
+        .stars-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            display: none;
+        }
+
+        .stars-animation.active {
+            display: block;
+        }
+
+        .star {
+            position: absolute;
+            color: #FFD700;
+            font-size: 24px;
+            opacity: 0;
+            animation: starFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes starFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px) rotate(360deg);
+            }
+        }
+
+        @media (max-width: 992px) {
+            .header {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+            
+            h1 {
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .category-items, .items-pool {
+                max-height: 300px;
+            }
+            
+            .item {
+                height: 50px;
+                padding: 10px 6px;
+                font-size: 1rem;
+            }
+            
+            .final-results {
+                padding: 20px 15px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .item {
+                height: 45px;
+                font-size: 0.95rem;
+            }
+            
+            .category {
+                padding: 10px;
+                min-height: 350px;
+            }
+            
+            .category-items {
+                min-height: 280px;
+            }
+            
+            .rule-card, .instructions {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Титульный экран -->
+    <div class="screen title-screen active" id="titleScreen">
+        <h1>Следствие ведут суффиксы</h1>
+        
+        <div class="instructions">
+            <div class="instructions-title">Как играть:</div>
+            <div class="instructions-text">
+                <ol>
+                    <li><strong>Перетаскивай слова с пропущенными буквами в нужную рамку: с суффиксом ОНОК или ЁНОК</strong></li>
+                    <li>Когда все слова будут на своих местах, нажми <strong>"Проверить"</strong></li>
+                    <li>За правильные ответы получишь сюрприз!</li>
+                </ol>
+            </div>
+        </div>
+        
+        <div class="rule-card">
+            <div class="rule-title">Как отличить суффикс ОНОК от ЁНОК?</div>
+            <div class="rule-text">
+                <p><strong>ОНОК:</strong> пишется после твёрдых согласных, например: лягушОнок (после твёрдого «ш» пишу -онок-).</p>
+                <p><strong>ЁНОК:</strong> пишется после мягких согласных, например: львЁнок (после мягкого «в» пишу -ёнок-).</p>
+                <div class="rule-example">
+                    Важно: после шипящих (ж, ш, ч) под ударением всегда пишется -онок-, например: грачО́нок (после мягкого «ч» под ударением пишется -онок-).
+                </div>
+            </div>
+        </div>
+        
+        <button class="start-btn" id="startBtn">Начать игру!</button>
+    </div>
+
+    <!-- Игровой экран -->
+    <div class="screen game-screen" id="gameScreen">
+        <div class="container">
+            <div class="header">
+                <h1>Следствие ведут суффиксы</h1>
+                <div class="score-counter" id="scoreCounter">Правильно: <span id="current-score">0</span>/36</div>
+            </div>
+            
+            <div class="game-area">
+                <div class="categories">
+                    <div class="category onok">
+                        <div class="category-title">Суффикс ОНОК</div>
+                        <div class="category-items" id="category-onok"></div>
+                    </div>
+                    
+                    <div class="category">
+                        <div class="category-title">Суффикс ЁНОК</div>
+                        <div class="category-items" id="category-yonok"></div>
+                    </div>
+                </div>
+                
+                <div class="items-pool" id="items-pool"></div>
+            </div>
+
+            <button class="check-button" id="checkBtn">Проверить</button>
+            
+            <!-- Блок с финальными результатами -->
+            <div class="final-results" id="finalResults">
+                <div class="final-score">Итоговый счёт: <span id="final-score">0</span>/36</div>
+                
+                <div class="final-feedback" id="finalFeedback"></div>
+                
+                <button class="restart-button" id="restartBtn">Начать заново</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Анимация звезд -->
+    <div class="stars-animation" id="starsAnimation"></div>
+
+    <script>
+        // Данные игры
+        const gameData = {
+            categories: ["суффикс ОНОК", "суффикс ЁНОК"],
+            items: [
+                // Суффикс ОНОК (18 слов)
+                { text: "медвеж_нок", category: "суффикс ОНОК", full: "медвежонок", letter: "о" },
+                { text: "мыш_нок", category: "суффикс ОНОК", full: "мышонок", letter: "о" },
+                { text: "еж_нок", category: "суффикс ОНОК", full: "ежонок", letter: "о" },
+                { text: "зайч_нок", category: "суффикс ОНОК", full: "зайчонок", letter: "о" },
+                { text: "волч_нок", category: "суффикс ОНОК", full: "волчонок", letter: "о" },
+                { text: "барсуч_нок", category: "суффикс ОНОК", full: "барсучонок", letter: "о" },
+                { text: "крольч_нок", category: "суффикс ОНОК", full: "крольчонок", letter: "о" },
+                { text: "бельч_нок", category: "суффикс ОНОК", full: "бельчонок", letter: "о" },
+                { text: "верблюж_нок", category: "суффикс ОНОК", full: "верблюжонок", letter: "о" },
+                { text: "индюш_нок", category: "суффикс ОНОК", full: "индюшонок", letter: "о" },
+                { text: "кукуш_нок", category: "суффикс ОНОК", full: "кукушонок", letter: "о" },
+                { text: "лягуш_нок", category: "суффикс ОНОК", full: "лягушонок", letter: "о" },
+                { text: "морж_нок", category: "суффикс ОНОК", full: "моржонок", letter: "о" },
+                { text: "стриж_нок", category: "суффикс ОНОК", full: "стрижонок", letter: "о" },
+                { text: "уж_нок", category: "суффикс ОНОК", full: "ужонок", letter: "о" },
+                { text: "чиж_нок", category: "суффикс ОНОК", full: "чижонок", letter: "о" },
+                { text: "черепаш_нок", category: "суффикс ОНОК", full: "черепашонок", letter: "о" },
+                { text: "грач_нок", category: "суффикс ОНОК", full: "грачонок", letter: "о" },
+                
+                // Суффикс ЁНОК (18 слов)
+                { text: "кот_нок", category: "суффикс ЁНОК", full: "котёнок", letter: "ё" },
+                { text: "ягн_нок", category: "суффикс ЁНОК", full: "ягнёнок", letter: "ё" },
+                { text: "черт_нок", category: "суффикс ЁНОК", full: "чертёнок", letter: "ё" },
+                { text: "ут_нок", category: "суффикс ЁНОК", full: "утёнок", letter: "ё" },
+                { text: "бобр_нок", category: "суффикс ЁНОК", full: "бобрёнок", letter: "ё" },
+                { text: "козл_нок", category: "суффикс ЁНОК", full: "козлёнок", letter: "ё" },
+                { text: "жереб_нок", category: "суффикс ЁНОК", full: "жеребёнок", letter: "ё" },
+                { text: "реб_нок", category: "суффикс ЁНОК", full: "ребёнок", letter: "ё" },
+                { text: "кут_нок", category: "суффикс ЁНОК", full: "кутёнок", letter: "ё" },
+                { text: "порос_нок", category: "суффикс ЁНОК", full: "поросёнок", letter: "ё" },
+                { text: "рыс_нок", category: "суффикс ЁНОК", full: "рысёнок", letter: "ё" },
+                { text: "льв_нок", category: "суффикс ЁНОК", full: "львёнок", letter: "ё" },
+                { text: "лис_нок", category: "суффикс ЁНОК", full: "лисёнок", letter: "ё" },
+                { text: "олен_нок", category: "суффикс ЁНОК", full: "оленёнок", letter: "ё" },
+                { text: "цыпл_нок", category: "суффикс ЁНОК", full: "цыплёнок", letter: "ё" },
+                { text: "тел_нок", category: "суффикс ЁНОК", full: "телёнок", letter: "ё" },
+                { text: "слон_нок", category: "суффикс ЁНОК", full: "слонёнок", letter: "ё" },
+                { text: "кенгур_нок", category: "суффикс ЁНОК", full: "кенгурёнок", letter: "ё" }
+            ]
+        };
+
+        // Состояние игры
+        let gameState = {
+            items: [],
+            draggedItem: null,
+            correctCount: 0,
+            placedItems: new Set(), // Для отслеживания размещенных карточек
+            incorrectPlacements: new Set(), // Для отслеживания неправильных размещений
+            gameCompleted: false,
+            totalCount: 36
+        };
+
+        // Элементы DOM
+        const titleScreen = document.getElementById('titleScreen');
+        const gameScreen = document.getElementById('gameScreen');
+        const startBtn = document.getElementById('startBtn');
+        const categoryOnok = document.getElementById('category-onok');
+        const categoryYonok = document.getElementById('category-yonok');
+        const itemsPool = document.getElementById('items-pool');
+        const checkBtn = document.getElementById('checkBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const finalResults = document.getElementById('finalResults');
+        const scoreCounter = document.getElementById('scoreCounter');
+        const currentScoreEl = document.getElementById('current-score');
+        const finalScoreEl = document.getElementById('final-score');
+        const finalFeedbackEl = document.getElementById('finalFeedback');
+        const starsAnimation = document.getElementById('starsAnimation');
+
+        // Переключение экранов
+        startBtn.addEventListener('click', function() {
+            titleScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            initGame();
+        });
+
+        // Инициализация игры
+        function initGame() {
+            // Перемешиваем карточки
+            gameState.items = [...gameData.items].sort(() => Math.random() - 0.5);
+            gameState.correctCount = 0;
+            gameState.placedItems.clear();
+            gameState.incorrectPlacements.clear();
+            gameState.gameCompleted = false;
+            
+            // Обновляем счетчик
+            currentScoreEl.textContent = gameState.correctCount;
+            
+            // Очищаем категории и пул
+            categoryOnok.innerHTML = '';
+            categoryYonok.innerHTML = '';
+            itemsPool.innerHTML = '';
+            
+            // Сбрасываем видимость элементов
+            itemsPool.classList.remove('hidden');
+            checkBtn.classList.remove('hidden');
+            finalResults.classList.remove('active');
+            scoreCounter.style.display = 'flex';
+            
+            // Останавливаем анимацию звезд
+            starsAnimation.classList.remove('active');
+            starsAnimation.innerHTML = '';
+            
+            // Создаем карточки в пуле
+            gameState.items.forEach((itemData, index) => {
+                const item = createItemElement(itemData, index);
+                itemsPool.appendChild(item);
+            });
+            
+            // Сброс стилей категорий
+            categoryOnok.parentElement.classList.remove('correct', 'incorrect');
+            categoryYonok.parentElement.classList.remove('correct', 'incorrect');
+        }
+
+        // Создание элемента карточки
+        function createItemElement(itemData, index) {
+            const item = document.createElement('div');
+            item.className = 'item';
+            
+            // Заменяем подчеркивание на красный символ
+            const textParts = itemData.text.split('_');
+            item.innerHTML = `${textParts[0]}<span>_</span>${textParts[1]}`;
+            
+            item.dataset.index = index;
+            item.dataset.category = itemData.category;
+            item.dataset.full = itemData.full;
+            item.dataset.letter = itemData.letter;
+            item.dataset.text = itemData.text;
+            item.dataset.correctlyPlaced = 'false';
+            item.dataset.wasIncorrect = 'false';
+            
+            // Добавляем обработчики для перетаскивания
+            item.setAttribute('draggable', 'true');
+            item.addEventListener('dragstart', handleDragStart);
+            item.addEventListener('dragend', handleDragEnd);
+            
+            // Для мобильных устройств
+            item.addEventListener('touchstart', handleTouchStart, {passive: true});
+            item.addEventListener('touchend', handleTouchEnd, {passive: true});
+            
+            return item;
+        }
+
+        // Обновление текста карточки с буквой
+        function updateItemText(item, showLetter = false) {
+            const textParts = item.dataset.text.split('_');
+            
+            if (showLetter && item.dataset.letter) {
+                item.innerHTML = `${textParts[0]}<span>${item.dataset.letter}</span>${textParts[1]}`;
+            } else {
+                item.innerHTML = `${textParts[0]}<span>_</span>${textParts[1]}`;
+            }
+        }
+
+        // Обработка начала перетаскивания
+        function handleDragStart(e) {
+            if (gameState.gameCompleted) return;
+            
+            this.classList.add('dragging');
+            gameState.draggedItem = this;
+            e.dataTransfer.setData('text/plain', this.dataset.index);
+            
+            // Добавляем визуальную обратную связь
+            setTimeout(() => {
+                this.style.opacity = '0.4';
+            }, 0);
+        }
+
+        // Обработка завершения перетаскивания
+        function handleDragEnd() {
+            this.classList.remove('dragging');
+            this.style.opacity = '1';
+            gameState.draggedItem = null;
+        }
+
+        // Разрешаем перетаскивание над категориями
+        [categoryOnok, categoryYonok, itemsPool].forEach(container => {
+            container.addEventListener('dragover', handleDragOver);
+            container.addEventListener('drop', handleDrop);
+            container.addEventListener('touchmove', handleTouchMove, {passive: true});
+            container.addEventListener('touchend', handleTouchDrop, {passive: true});
+        });
+
+        // Обработка перетаскивания над контейнерами
+        function handleDragOver(e) {
+            e.preventDefault();
+            if (gameState.gameCompleted) return;
+        }
+
+        // Обработка сброса элемента
+        function handleDrop(e) {
+            e.preventDefault();
+            if (gameState.gameCompleted || !gameState.draggedItem) return;
+            
+            const draggedItem = gameState.draggedItem;
+            const itemId = draggedItem.dataset.index;
+            
+            // Определяем целевой контейнер
+            let targetContainer;
+            if (e.target === categoryOnok || e.target === categoryYonok || e.target === itemsPool) {
+                targetContainer = e.target;
+            } else {
+                // Если сбросили на элемент внутри контейнера, используем его родителя
+                targetContainer = e.target.closest('.category-items, .items-pool');
+            }
+            
+            // Перемещаем элемент в целевой контейнер
+            if (targetContainer && targetContainer !== draggedItem.parentNode) {
+                // Если карточка была размещена неправильно ранее
+                if (draggedItem.dataset.wasIncorrect === 'true') {
+                    // Уже считаем это как ошибку
+                }
+                
+                // Определяем, правильно ли размещена карточка
+                const correctCategory = draggedItem.dataset.category;
+                let isCorrect = false;
+                
+                if (targetContainer === categoryOnok && correctCategory === 'суффикс ОНОК') {
+                    isCorrect = true;
+                } else if (targetContainer === categoryYonok && correctCategory === 'суффикс ЁНОК') {
+                    isCorrect = true;
+                }
+                
+                // Если карточка размещается в категории (не в пуле)
+                if (targetContainer === categoryOnok || targetContainer === categoryYonok) {
+                    // Если карточка была уже размещена и перемещается снова
+                    if (gameState.placedItems.has(itemId)) {
+                        // Если ранее было правильное размещение, а теперь нет - уменьшаем счет
+                        if (draggedItem.dataset.correctlyPlaced === 'true' && !isCorrect) {
+                            gameState.correctCount--;
+                            draggedItem.dataset.correctlyPlaced = 'false';
+                            draggedItem.dataset.wasIncorrect = 'true';
+                            gameState.incorrectPlacements.add(itemId);
+                        }
+                        // Если ранее было неправильное размещение, а теперь правильное
+                        else if (draggedItem.dataset.correctlyPlaced === 'false' && isCorrect) {
+                            // Не засчитываем, т.к. это исправление ошибки
+                            draggedItem.dataset.correctlyPlaced = 'true';
+                        }
+                    } 
+                    // Если карточка размещается впервые
+                    else {
+                        gameState.placedItems.add(itemId);
+                        
+                        if (isCorrect) {
+                            gameState.correctCount++;
+                            draggedItem.dataset.correctlyPlaced = 'true';
+                        } else {
+                            draggedItem.dataset.correctlyPlaced = 'false';
+                            draggedItem.dataset.wasIncorrect = 'true';
+                            gameState.incorrectPlacements.add(itemId);
+                        }
+                    }
+                    
+                    // Обновляем счетчик
+                    currentScoreEl.textContent = gameState.correctCount;
+                    
+                    // Обновляем текст карточки
+                    updateItemText(draggedItem, true);
+                } 
+                // Если карточка возвращается в пул
+                else if (targetContainer === itemsPool) {
+                    // Если карточка была правильно размещена, уменьшаем счет
+                    if (draggedItem.dataset.correctlyPlaced === 'true') {
+                        gameState.correctCount--;
+                        currentScoreEl.textContent = gameState.correctCount;
+                    }
+                    
+                    // Удаляем из размещенных
+                    gameState.placedItems.delete(itemId);
+                    draggedItem.dataset.correctlyPlaced = 'false';
+                    
+                    // Обновляем текст карточки
+                    updateItemText(draggedItem, false);
+                }
+                
+                // Перемещаем элемент
+                targetContainer.appendChild(draggedItem);
+                
+                // Сбрасываем проверочные стили
+                draggedItem.classList.remove('correct', 'incorrect');
+            }
+            
+            // Сбрасываем состояние перетаскивания
+            gameState.draggedItem = null;
+        }
+
+        // Проверка ответов и завершение игры
+        function checkAnswers() {
+            if (gameState.gameCompleted) return;
+            
+            // Скрываем пустую рамку и кнопку "Проверить"
+            itemsPool.classList.add('hidden');
+            checkBtn.classList.add('hidden');
+            scoreCounter.style.display = 'none';
+            
+            // Показываем блок с финальными результатами
+            finalResults.classList.add('active');
+            
+            // Обновляем финальный счет
+            finalScoreEl.textContent = gameState.correctCount;
+            
+            // Определяем оценку по количеству баллов
+            let feedbackMessage = "";
+            let feedbackClass = "";
+            
+            if (gameState.correctCount === 36) {
+                feedbackMessage = "<div>🎉 Следствие проведено на отлично!</div><div>Все 36 баллов!</div>";
+                feedbackClass = "excellent";
+                createConfetti();
+                createStarsAnimation(true);
+                showEmoji("🎉", 100);
+                showEmoji("🏆", 200);
+                showEmoji("🕵️", 300);
+            } else if (gameState.correctCount >= 31 && gameState.correctCount <= 35) {
+                feedbackMessage = `<div>👍 Следствие проведено хорошо!</div><div>${gameState.correctCount} баллов из 36!</div>`;
+                feedbackClass = "good";
+                createStarsAnimation(false);
+                showEmoji("👍", 150);
+                showEmoji("⭐", 250);
+            } else if (gameState.correctCount >= 26 && gameState.correctCount <= 30) {
+                feedbackMessage = `<div>😊 Следствие проведено удовлетворительно.</div><div>${gameState.correctCount} баллов из 36.</div>`;
+                feedbackClass = "satisfactory";
+                createStarsAnimation(false);
+                showEmoji("✨", 200);
+            } else if (gameState.correctCount >= 20 && gameState.correctCount <= 25) {
+                feedbackMessage = `<div>😔 Следствие проведено плохо.</div><div>${gameState.correctCount} баллов из 36.</div>`;
+                feedbackClass = "bad";
+            } else {
+                feedbackMessage = `<div>😞 Следствие зашло в тупик.</div><div>${gameState.correctCount} баллов из 36.</div><div>Заставь себя выучить правило и потренироваться!</div>`;
+                feedbackClass = "very-bad";
+            }
+            
+            // Обновляем финальное сообщение
+            finalFeedbackEl.innerHTML = feedbackMessage;
+            finalFeedbackEl.className = "final-feedback " + feedbackClass;
+            
+            // Помечаем игру как завершенную
+            gameState.gameCompleted = true;
+        }
+
+        // Создание анимации звезд
+        function createStarsAnimation(isContinuous) {
+            starsAnimation.innerHTML = '';
+            starsAnimation.classList.add('active');
+            
+            if (isContinuous) {
+                // Непрерывная анимация звезд
+                function generateStar() {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = '★';
+                    star.style.left = Math.random() * 100 + 'vw';
+                    star.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    star.style.animationDelay = Math.random() * 2 + 's';
+                    star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    starsAnimation.appendChild(star);
+                    
+                    // Удаляем звезду после анимации
+                    setTimeout(() => {
+                        if (star.parentNode === starsAnimation) {
+                            star.remove();
+                        }
+                    }, 5000);
+                    
+                    // Продолжаем генерировать звезды, если анимация активна
+                    if (starsAnimation.classList.contains('active')) {
+                        setTimeout(generateStar, 200);
+                    }
+                }
+                
+                // Запускаем генерацию звезд
+                generateStar();
+            } else {
+                // Однократная анимация звезд
+                for (let i = 0; i < 20; i++) {
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    star.textContent = '★';
+                    star.style.left = Math.random() * 100 + 'vw';
+                    star.style.fontSize = (Math.random() * 20 + 15) + 'px';
+                    star.style.animationDelay = Math.random() * 2 + 's';
+                    star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+                    
+                    starsAnimation.appendChild(star);
+                    
+                    // Удаляем звезду после анимации
+                    setTimeout(() => {
+                        if (star.parentNode === starsAnimation) {
+                            star.remove();
+                        }
+                    }, 5000);
+                }
+                
+                // Останавливаем анимацию через 5 секунд
+                setTimeout(() => {
+                    starsAnimation.classList.remove('active');
+                }, 5000);
+            }
+        }
+
+        // Создание конфетти
+        function createConfetti() {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4CAF50', '#8BC34A', '#CDDC39', '#FFEB3B', '#FFC107', '#FF9800', '#FF5722'];
+            
+            for (let i = 0; i < 120; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.width = Math.random() * 8 + 5 + 'px';
+                confetti.style.height = Math.random() * 8 + 5 + 'px';
+                confetti.style.animation = `confettiRain ${Math.random() * 3 + 2}s linear forwards`;
+                confetti.style.animationDelay = Math.random() * 2 + 's';
+                
+                document.body.appendChild(confetti);
+                
+                // Удаляем конфетти после анимации
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // Показать эмодзи
+        function showEmoji(emoji, delay = 0) {
+            setTimeout(() => {
+                const emojiEl = document.createElement('div');
+                emojiEl.className = 'emoji';
+                emojiEl.textContent = emoji;
+                emojiEl.style.left = Math.random() * 70 + 15 + 'vw';
+                emojiEl.style.fontSize = Math.random() * 20 + 25 + 'px';
+                
+                document.body.appendChild(emojiEl);
+                
+                // Удаляем эмодзи после анимации
+                setTimeout(() => {
+                    emojiEl.remove();
+                }, 2000);
+            }, delay);
+        }
+
+        // Обработчики кнопок
+        checkBtn.addEventListener('click', checkAnswers);
+        restartBtn.addEventListener('click', initGame);
+
+        // Обработчики для сенсорных устройств
+        function handleTouchStart(e) {
+            if (gameState.gameCompleted) return;
+            const item = e.target.closest('.item');
+            if (!item) return;
+            
+            item.classList.add('dragging');
+            gameState.draggedItem = item;
+            item.style.opacity = '0.4';
+        }
+
+        function handleTouchEnd(e) {
+            const item = e.target.closest('.item');
+            if (!item) return;
+            
+            item.classList.remove('dragging');
+            item.style.opacity = '1';
+            gameState.draggedItem = null;
+        }
+
+        function handleTouchMove(e) {
+            e.preventDefault();
+        }
+
+        function handleTouchDrop(e) {
+            if (!gameState.draggedItem) return;
+            
+            const container = e.target.closest('.category-items, .items-pool');
+            if (container && container !== gameState.draggedItem.parentNode) {
+                // Имитируем событие drop для сенсорных устройств
+                const fakeEvent = {
+                    target: container,
+                    preventDefault: () => {},
+                    closest: (selector) => container.closest(selector)
+                };
+                
+                // Используем существующую логику обработки drop
+                handleDrop(fakeEvent);
+            }
+            
+            gameState.draggedItem = null;
+        }
+
+        // Инициализация при загрузке страницы
+        window.addEventListener('DOMContentLoaded', function() {
+            // Убедимся, что титульный экран активен
+            titleScreen.classList.add('active');
+            gameScreen.classList.remove('active');
+        });
+    </script>
+</body>
+</html>
